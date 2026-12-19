@@ -132,6 +132,16 @@ body.hell::before,body.hell::after{content:'🔥';animation:flame .6s infinite a
 #atab{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:8px;width:38px;height:38px;background:#3d2214;border:2px solid #f2bd4b;border-radius:6px;font-size:1.2rem}
 .stat{background:#0005;border:1px solid #f2bd4b;border-radius:12px;padding:12px}.stat b{font-size:1.5rem;color:#f2bd4b}.pid{position:fixed;bottom:10px;left:0;right:0;font-size:.8rem;opacity:.8}
 #menu input[type=password]{font-size:1.6rem;text-align:center;width:200px}
+#tut{position:fixed;left:10px;right:10px;bottom:calc(64px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;background:var(--card);color:var(--dark);border:3px solid var(--gold);border-radius:16px;padding:8px 14px 12px;line-height:1.55;font-size:.95rem;box-shadow:0 8px 30px #000a;z-index:25}
+#tut .tutx{display:flex;justify-content:space-between;font-size:.72rem;opacity:.7;margin-bottom:3px}
+#tut .tutx a{text-decoration:underline;padding:2px 4px}
+#tut .btn{margin:8px 4px 0 0}
+#tut .tutb{display:flex;flex-wrap:wrap}
+#tut .tutex{display:flex;gap:6px;justify-content:space-between;margin-top:6px}
+#tut .tutex>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+#tut .tutex small{font-size:.68rem;line-height:1.25}
+.tuthl{animation:tuthl 1s ease-in-out infinite alternate}
+@keyframes tuthl{from{box-shadow:0 0 0 3px #7ff,0 0 10px 2px #7ffa}to{box-shadow:0 0 0 5px #7ff,0 0 26px 8px #7ffc}}
 </style></head><body><div id="clk" style="position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:10px;background:#000a;border-radius:99px;padding:5px 11px;font-weight:700;z-index:8"></div><main style="padding-top:44px">
 <div id="foe"></div>
 <div id="staff" aria-label="พนักงานโรงเหล้า">🧑‍🍳</div><div class="scene"><div id="table"><div class="row" id="b1"></div><hr><div class="row" id="b0"></div><div class="row" id="shelf"></div></div></div>
@@ -152,7 +162,7 @@ const make=k=>({k,d:K[k][1],hp:K[k][2],age:0});
 const draw=()=>{const r=Math.random();return make(r<.04?pick(['eff','tendon']):r<.26?pick(['sur','stone','hell','soul','chair','jig','shield','puppet','seed','cat']):pick(easy))};
 const awake=p=>P[p].board.some(c=>c.k=='eff'&&c.up);
 const limit=p=>P[p].board.some(c=>c.fresh)?4:2;
-function start(){
+function start(){if(tut&&!tutBoot)tutOff();
 globalReported=false;botEra=-1;pRed=0;forceW=null;myDraw=0;peerDraw=0;
 P=[0,1].map(()=>({hp:32,gold:500,dmg:0,board:[],clock:0,sold:0,pig:0,hand:[0,1,2,3].map(()=>make(pick(easy)))}));
 turn=1;over=false;tp=50;tn=0;if(practice){P[0].free=1;P[0].gold=5000}if(!practice&&opt.level==3){P[1].hp=45;P[1].gold=1500}$('star').hidden=!practice;$('clk').hidden=practice;pct=1+R(5);cost={clock:[1600,1900,2300,2700,3400][pct-1],skin:1600};['lotus','pig','lamb','god','wish'].forEach(k=>cost[k]=1600+R(8)*100);busy=false;log=['เลือกการ์ดสูงสุด 2 ใบ หรือจั่ว'];open();}
@@ -177,7 +187,7 @@ if(c.k=='dig'){const x=Math.random(),you=s==P[0];if(x<.2){if(you)say('ที่�
 const h=['vein','tendon','skin'].map(k=>s.board.find(x=>x.k==k));if(h.every(x=>x)){s.board=s.board.filter(x=>!h.includes(x));s.board.push(make('human'));(s.used??=new Set).add('human');say('รวมร่างเป็นมนุษย์!')}}
 function buy(p,k){const s=P[p];(s.used??=new Set).add(k);s.gold-=cost[k];if(k=='skin')s.skin=1;if(k=='pig')s.pig=1;else s.hand.push(make(k))}
 const room=p=>Math.max(0,Math.min(limit(p)-(p?0:played),4+(P[p].slot||0)-P[p].board.length));
-function bot(){const s=P[1],H=s.hand,me=P[0],done=[];
+function bot(){if(tut)return tutBot();const s=P[1],H=s.hand,me=P[0],done=[];
 let n=limit(1);
 if(opt.level<2){const c=H.filter(c=>body.includes(c.k));if(opt.level)c.sort((a,b)=>b.d-a.d);else c.sort(()=>Math.random()-.5);
 const m=c.slice(0,Math.min(opt.level?2:1,4+(s.slot||0)-s.board.length));
@@ -372,7 +382,7 @@ if(h>0){heart(at,'<i style="position:absolute;right:-12px;top:-8px;font:900 1.6r
 function heart(id,mark){if(opt.heart===0)return;const r=$(id).getBoundingClientRect(),n=document.createElement('div');n.innerHTML='❤️'+mark;
 n.style.cssText=`position:fixed;left:${r.x+r.width/2-120}px;top:${r.y}px;font-size:1.8rem;pointer-events:none;z-index:9`;
 document.body.append(n);n.animate([{transform:'scale(.4)',opacity:0},{transform:'scale(1.2)',opacity:1,offset:.25},{opacity:1,offset:.7},{transform:'scale(.8)',opacity:0}],{duration:1200,fill:'forwards'}).finished.then(()=>n.remove())}
-function render(){if(!onlineApplying)tally();setTimeout(fx);$('home').hidden=$('new2').hidden=!!online;$('resign').hidden=$('drawreq').hidden=!online;if(online)drawLabel();
+function render(){if(tut)setTimeout(tutCheck,0);if(!onlineApplying)tally();setTimeout(fx);$('home').hidden=$('new2').hidden=!!online;$('resign').hidden=$('drawreq').hidden=!online;if(online)drawLabel();
 $('foe').innerHTML=botSVG(P[1].hand.length)+`<br>เทิร์น ${turn}/32<br>${over?stat(foeName(),P[1]):foeName()} · ในมือ ${P[1].hand.length}`;
 if(!online&&P[0].see){
   $('foe').insertAdjacentHTML('beforeend','<br>👁️ '+(P[1].hand.map(c=>K[c.k][0]).join(', ')||'ไม่มีการ์ด'));
@@ -491,7 +501,7 @@ function save(){try{localStorage.setItem('opt',JSON.stringify(opt))}catch(e){}}
 function screen(title,items,back){$('menu')?.remove();const n=document.createElement('div');n.id='menu';n.innerHTML='<h2>'+title+'</h2>';
 items.forEach(([l,f])=>{const b=document.createElement(f?'button':'div');b.className=f?'btn':'';b.innerHTML=l;if(f)b.onclick=f;n.append(b)});
 if(back){const b=document.createElement('button');b.className='btn alt';b.textContent='ย้อนกลับ';b.onclick=back;n.append(b)}document.body.append(n);return n}
-function menu(){if(statsOff){statsOff();statsOff=null}screen('🍺 ศึกการ์ด<br>โรงเหล้า',[['เข้าเกม',modes],['ซ้อมรบ',()=>{practice=true;$('menu').remove();start()}],['🌐 สถิติรวมผู้เล่น',globalStats],['แรงค์',rankScreen],['เนื้อเรื่อง',()=>screen('เนื้อเรื่อง',[['เร็ว ๆ นี้']],menu)],['ตั้งค่า',settings],['👤 บัญชี',acctScreen]]).insertAdjacentHTML('beforeend','<button id="gtab" onclick="gacha()">สุ่ม</button><button id="wtab" onclick="ward(1)">ตกแต่ง</button><button id="htab" onclick="hist()">ประวัติ</button><button id="atab" onclick="achv()">⚔️</button><div class="pid">'+(ME?'ผู้เล่น: '+esc(ME.name)+' #'+esc(ME.id)+(isOwner()?' 👑':''):'ยังไม่ได้เข้าสู่ระบบ')+'</div>')}
+function menu(){if(tut)tutOff();if(statsOff){statsOff();statsOff=null}screen('🍺 ศึกการ์ด<br>โรงเหล้า',[['เข้าเกม',modes],['ซ้อมรบ',()=>{practice=true;$('menu').remove();start()}],['🌐 สถิติรวมผู้เล่น',globalStats],['แรงค์',rankScreen],['เนื้อเรื่อง',()=>screen('เนื้อเรื่อง',[['เร็ว ๆ นี้']],menu)],['ตั้งค่า',settings],['👤 บัญชี',acctScreen]]).insertAdjacentHTML('beforeend','<button id="gtab" onclick="gacha()">สุ่ม</button><button id="wtab" onclick="ward(1)">ตกแต่ง</button><button id="htab" onclick="hist()">ประวัติ</button><button id="atab" onclick="achv()">⚔️</button><div class="pid">'+(ME?'ผู้เล่น: '+esc(ME.name)+' #'+esc(ME.id)+(isOwner()?' 👑':''):'ยังไม่ได้เข้าสู่ระบบ')+'</div>')}
 const LV=['ง่าย','กลาง','ยาก','ฝันร้าย'];
 function record(w){opt.hist=[{w,lv:LV[opt.level],turn,d:P[0].dmg,g:P[0].gold,hp:Math.max(0,P[0].hp),t:new Date().toLocaleDateString('th-TH')}].concat(opt.hist||[]).slice(0,5);if(!globalReported){globalReported=true;publishGlobalResult(w)}
 const ach=opt.ach??={},got=[];
@@ -547,7 +557,49 @@ screen('สร้างไอดีสำเร็จ',[['ไอดีของ�
 function acctScreen(){if(ME)screen('บัญชี',[['<b>'+esc(ME.name)+'</b><br>ไอดี <b>'+esc(ME.id)+'</b>'+(isOwner()?'<br>👑 เจ้าของเกม':'')],['ออกจากระบบ',logout]],menu);
 else screen('บัญชี',[['ยังไม่ได้เข้าสู่ระบบ'],['เข้าสู่ระบบ',loginScreen],['สร้างไอดีใหม่',registerScreen]],menu)}
 async function logout(){try{leaveRoom()}catch(e){}try{await wait(400);const f=await fbInit();await f.u.signOut(f.auth)}catch(e){}ME=null;switchTo(null);loginScreen()}
-function modes(){screen('เลือกโหมด',[['เล่นกับบอท',levels],['เล่นกับเพื่อน',friend]],menu)}
+/* ===== โหมดฝึกหัด (สอนเล่น) ===== */
+let tut=false,tutBoot=0,tutI=0,tutT0=0,tutInfo=0,tutDrew=0,tutSig='',tutObs=null;
+const TUTEX=[['dig','ลงแล้วลุ้น: ทอง 50 / หีบ 300 / พัง'],['chair','กันดาเมจทั้งเทิร์น แล้วจบตาให้เลย'],['sur','ถือไว้ในมือยิ่งนานยิ่งแรง']];
+const TUT=[
+{t:'👋 <b>ยินดีต้อนรับสู่โหมดฝึกหัด</b><br>คุณจะสู้กับบอท 32 เทิร์น ทำให้ ❤️ ของบอทเหลือ 0 ให้ได้ ถ้าครบ 32 เทิร์นแล้วยังไม่มีใครล้ม ใครนำมากกว่าใน ❤️ เลือด 💰 ทอง ⚔️ ดาเมจ (3 อย่าง) คนนั้นชนะ<br><small>ไม่นับคะแนน ออกได้ทุกเมื่อ</small>',m:1},
+{t:'🟩 นี่คือ <b>โต๊ะ</b> แถวบนเป็นของบอท แถวล่างเป็นของคุณ วางการ์ดได้ 4 ช่อง',hl:'#table',m:1},
+{t:'📊 แถบนี้บอก ❤️ เลือด 💰 ทอง และ ⚔️ ดาเมจที่คุณทำได้สะสม',hl:'#me',m:1},
+{t:'🎴 นี่คือ <b>การ์ดในมือ</b> ตอนนี้มี 3 ใบ (ถือได้สูงสุด 4 ใบ)',hl:'#hand',m:1},
+{t:'👆 ลอง <b>แตะการ์ด 1 ใบ</b> เพื่อเลือก (จะมีขอบเหลือง)',hl:'#hand',ok:()=>sel.size>0},
+{t:'🔍 อยากรู้ว่าการ์ดทำอะไรได้? <b>กดนิ้วค้าง</b>ที่การ์ด (หรือแตะสองครั้งเร็วๆ) ลองดูสักใบ',hl:'#hand',ok:()=>tutInfo==2},
+{t:'▶️ กด <b>ลงการ์ด</b> เพื่อวางการ์ดที่เลือกลงโต๊ะ (ลงได้สูงสุด 2 ใบต่อเทิร์น)',hl:'#play',alt:{c:()=>!sel.size,t:'👆 แตะเลือกการ์ดในมือก่อน แล้วกด <b>ลงการ์ด</b>',hl:'#hand'},ok:()=>P[0].board.length>0},
+{t:'✅ การ์ดอยู่บนโต๊ะแล้ว! เลขใหญ่คือ <b>ดาเมจ</b> HP คือเลือดของการ์ด ตอนจบตา การ์ดสองฝั่งจะปะทะกัน สุ่มตีการ์ดฝั่งตรงข้าม ถ้าอีกฝั่งไม่มีการ์ดจะตีโดนเจ้าตัวโดยตรง',hl:'#b0',m:1},
+{t:'⏭️ กด <b>จบตา</b> เพื่อให้บอทเล่น แล้วดูการปะทะ',hl:'#end',bt:'⚔️ บอทกำลังลงการ์ดและการ์ดกำลังปะทะกัน รอสักครู่...',ok:()=>turn>tutT0},
+{t:'💥 ปะทะเสร็จแล้ว! ดู ❤️ ของบอทกับเลือดการ์ดว่าเปลี่ยนไปยังไง การ์ดที่เลือดหมดจะหายไปจากโต๊ะ',m:1},
+{t:'🃏 ถ้าไม่อยากลงการ์ด กด <b>จั่วแล้วจบตา</b> จะได้การ์ดใหม่สุ่ม 1 ใบ แล้วจบตาเลย (จั่วได้เมื่อมือไม่เต็ม และยังไม่ได้ลงการ์ดเทิร์นนั้น)',hl:'#draw',bt:'⚔️ บอทกำลังเล่น รอสักครู่...',set:()=>{if(P[0].hand.length>=cap(P[0]))P[0].hand.length=2;sel.clear()},ok:()=>tutDrew&&turn>tutT0},
+{t:'🔁 สรุป 1 เทิร์น: ลงการ์ด 1–2 ใบแล้วกดจบตา หรือกดจั่วแล้วจบตา จากนั้นบอทเล่นและการ์ดปะทะกัน วนไปจนครบ 32 เทิร์น',m:1},
+{t:'🧪 การ์ดบางใบต้อง <b>จับคู่</b> ลองแตะ <b>หม้อแดง</b> กับการ์ดอีก 1 ใบ แล้วกดปุ่ม "ใช้กับการ์ดอีกใบ" เพื่อฮีล (เลือดคุณลดไปแล้ว)',hl:'#hand',alt:{c:()=>sel.size==2,t:'👇 กดปุ่ม <b>ใช้กับการ์ดอีกใบ</b>',hl:'#copy'},set:()=>{sel.clear();P[0].hand=['pot','beg','chair'].map(make);P[0].hp=22},ok:()=>P[0].hp>22},
+{t:'💚 ฮีลสำเร็จ! หม้อแดงกับการ์ดที่เลือกถูกใช้หมดไป',m:1},
+{t:()=>'✨ <b>ตัวอย่างการ์ดอื่นๆ</b> (กดค้างที่การ์ดเพื่ออ่านรายละเอียด)<div class="tutex">'+TUTEX.map(([k,d])=>'<div>'+face(make(k))+'<small>'+d+'</small></div>').join('')+'</div>',m:1},
+{t:'🎓 <b>ฝึกหัดจบแล้ว!</b> ยังมีการ์ดอีกกว่า 30 ชนิด กดค้างอ่านได้ทุกใบ<br>💰 ขายการ์ดที่ไม่ใช้: ลากไปที่ถังขยะแดงด้านขวา ได้ 100 ทอง ไว้ซื้อของในโรงเหล้า (เทิร์น 11–22)',fin:1}];
+function tutorial(){tutBoot=1;practice=true;online=null;$('menu')?.remove();start();tutBoot=0;
+P[0].free=0;P[0].gold=500;$('star').hidden=true;
+P[0].hand=['beg','guard','dig'].map(make);P[1].hand=['beg','guard'].map(make);
+if(!tutObs){tutObs=new MutationObserver(()=>{if(!tut)return;const sh=!$('info').hidden,b=$('tut');if(b)b.style.visibility=sh?'hidden':'visible';if(sh&&tutInfo==0)tutInfo=1;else if(!sh&&tutInfo==1){tutInfo=2;tutCheck()}});tutObs.observe($('info'),{attributes:true,attributeFilter:['hidden']});
+$('draw').addEventListener('click',()=>{if(tut)tutDrew=1})}
+tut=true;tutGo(0)}
+function tutGo(i){const st=TUT[i];if(!st)return tutOff();tutI=i;tutT0=turn;tutInfo=0;tutDrew=0;tutSig='';if(st.set)st.set();render();tutPaint()}
+function tutPaint(){if(!tut)return;const st=TUT[tutI];if(!st)return;
+const alt=st.alt&&st.alt.c()?st.alt:st,bz=busy&&st.bt,sig=tutI+'|'+(alt===st?0:1)+'|'+(bz?1:0);
+if(sig===tutSig&&$('tut'))return;tutSig=sig;
+let b=$('tut');if(!b){b=document.createElement('div');b.id='tut';document.body.append(b)}
+const txt=bz?st.bt:typeof alt.t=='function'?alt.t():alt.t;
+b.innerHTML='<div class="tutx"><span>ฝึกหัด '+(tutI+1)+'/'+TUT.length+'</span><a id="tutq">ออก ✕</a></div><div>'+txt+'</div>'+(st.m&&!bz?'<button class="btn" id="tutn">ต่อไป ▶</button>':'')+(st.fin?'<div class="tutb"><button class="btn" id="tf1">ไปเล่นกับบอท</button><button class="btn alt" id="tf2">ฝึกซ้ำ</button><button class="btn alt" id="tf3">กลับเมนู</button></div>':'');
+b.style.visibility=$('info').hidden?'visible':'hidden';
+$('tutq').onclick=()=>{if(!busy)menu()};
+if($('tutn'))$('tutn').onclick=()=>tutGo(tutI+1);
+if(st.fin){$('tf1').onclick=()=>{tutOff();levels()};$('tf2').onclick=()=>tutorial();$('tf3').onclick=()=>menu()}
+document.querySelectorAll('.tuthl').forEach(e=>e.classList.remove('tuthl'));
+const h=bz?null:alt.hl||st.hl;if(h)document.querySelector(h)?.classList.add('tuthl')}
+function tutCheck(){if(!tut)return;if(over)return tutOff();P[1].hp=Math.max(P[1].hp,15);P[0].hp=Math.max(P[0].hp,12);const st=TUT[tutI];if(st&&st.ok&&st.ok()){tutGo(tutI+1);return}tutPaint()}
+function tutOff(){tut=false;practice=false;$('tut')?.remove();document.querySelectorAll('.tuthl').forEach(e=>e.classList.remove('tuthl'));$('star').hidden=true}
+function tutBot(){const s=P[1],c=s.hand.find(x=>x.d>0&&body.includes(x.k));if(c&&s.board.length<3){put(1,c);log.push('บอทลง '+K[c.k][0])}else if(s.hand.length<2)s.hand.push(make(s.hand.some(x=>x.k=='beg')?'guard':'beg'))}
+function modes(){screen('เลือกโหมด',[['เล่นกับบอท',levels],['เล่นกับเพื่อน',friend],['📖 ฝึกหัด (สอนเล่น)',tutorial]],menu)}
 function levels(){screen('เลือกระดับบอท',['ง่าย','กลาง','ยาก','ฝันร้าย 💀'].map((l,i)=>[l,()=>{opt.level=i;save();practice=false;$('menu').remove();start()}]),modes)}
 const FBCFG={apiKey:"AIzaSyDboJaiqVNJHhLtynIiWQpaLhBhe3i8rOk",authDomain:"card-66a20.firebaseapp.com",projectId:"card-66a20",appId:"1:763920352842:web:ddd365e8f7cb1e4544c8b3",databaseURL:"https://card-66a20-default-rtdb.asia-southeast1.firebasedatabase.app"};
 let FB,lobby;
